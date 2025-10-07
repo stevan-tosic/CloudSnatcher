@@ -2,19 +2,21 @@
 
 declare(strict_types=1);
 
-namespace CodingTask\Download\Infrastructure\Provider;
+namespace CodingTask\Download\Handler;
 
-use CodingTask\Download\Domain\Dto\FileResponseDto;
-use CodingTask\Download\Domain\Exception\DownloadException;
-use CodingTask\Download\Domain\Provider\ProviderInterface;
-use CodingTask\Download\Infrastructure\Provider\Traits\Downloadable;
+use CodingTask\Download\Handler\Dto\FileResponseDto;
+use CodingTask\Download\Service\DownloadServiceInterface;
+use CodingTask\Exception\DownloadException;
 use Symfony\Contracts\HttpClient\Exception\ClientExceptionInterface;
 use Symfony\Contracts\HttpClient\Exception\RedirectionExceptionInterface;
 use Symfony\Contracts\HttpClient\Exception\ServerExceptionInterface;
 
-final class OneDriveProvider implements ProviderInterface
+final class OneDriveProvider implements HandlerInterface
 {
-    use Downloadable;
+    public function __construct(
+        private readonly DownloadServiceInterface $downloadService,
+    ) {
+    }
 
     /**
      * @throws RedirectionExceptionInterface
@@ -23,11 +25,11 @@ final class OneDriveProvider implements ProviderInterface
      */
     public function download(string $url): FileResponseDto
     {
-        if (!$this->isDownloadable($url)) {
+        if (!$this->downloadService->isDownloadable($url)) {
             throw new DownloadException('The provided URL is not downloadable.');
         }
 
-        return $this->downloadFileFromUrl($url);
+        return $this->downloadService->downloadFileFromUrl($url);
     }
 
     public function supports(string $url): bool

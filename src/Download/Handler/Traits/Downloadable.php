@@ -1,9 +1,9 @@
 <?php
 
-namespace CodingTask\Download\Infrastructure\Provider\Traits;
+namespace CodingTask\Download\Handler\Traits;
 
-use CodingTask\Download\Domain\Dto\FileResponseDto;
-use CodingTask\Download\Domain\Exception\DownloadException;
+use CodingTask\Download\Handler\Dto\FileResponseDto;
+use CodingTask\Exception\DownloadException;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\HttpClient\HttpClient;
 use Symfony\Component\HttpFoundation\Request;
@@ -53,6 +53,12 @@ trait Downloadable
         }
     }
 
+    /**
+     * @throws RedirectionExceptionInterface
+     * @throws ClientExceptionInterface
+     * @throws TransportExceptionInterface
+     * @throws ServerExceptionInterface
+     */
     private function downloadFileFromUrl($url): FileResponseDto
     {
         $client = HttpClient::create();

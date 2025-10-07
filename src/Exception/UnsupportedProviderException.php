@@ -1,6 +1,6 @@
 <?php
 
-namespace CodingTask\Download\Domain\Exception;
+namespace CodingTask\Exception;
 
 use Exception;
 

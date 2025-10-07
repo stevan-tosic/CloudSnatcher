@@ -28,12 +28,12 @@
   },
   "autoload": {
     "psr-4": {
-      "CodingTask\\Download\\": "src/"
+      "CodingTask\\": "src/"
     }
   },
   "autoload-dev": {
     "psr-4": {
-      "CodingTask\\Download\\Tests\\": "tests/"
+      "CodingTask\\Tests\\": "tests/"
     }
   },
   "scripts": {

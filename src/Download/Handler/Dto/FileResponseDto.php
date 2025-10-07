@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace CodingTask\Download\Domain\Dto;
+namespace CodingTask\Download\Handler\Dto;
 
 readonly class FileResponseDto
 {
@@ -11,5 +11,4 @@ readonly class FileResponseDto
         public string $name,
         public ?string $type = null,
     ) {}
-
 }

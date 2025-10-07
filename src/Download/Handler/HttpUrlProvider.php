@@ -2,23 +2,25 @@
 
 declare(strict_types=1);
 
-namespace CodingTask\Download\Infrastructure\Provider;
+namespace CodingTask\Download\Handler;
 
-use CodingTask\Download\Domain\Dto\FileResponseDto;
-use CodingTask\Download\Domain\Exception\DownloadException;
-use CodingTask\Download\Domain\Provider\ProviderInterface;
-use CodingTask\Download\Infrastructure\Provider\Traits\Downloadable;
+use CodingTask\Download\Handler\Dto\FileResponseDto;
+use CodingTask\Download\Service\DownloadServiceInterface;
+use CodingTask\Exception\DownloadException;
 
-final class HttpUrlProvider implements ProviderInterface
+final class HttpUrlProvider implements HandlerInterface
 {
-    use Downloadable;
+    public function __construct(
+        private readonly DownloadServiceInterface $downloadService,
+    ) {
+    }
     public function download(string $url): FileResponseDto
     {
-        if (!$this->isDownloadable($url)) {
+        if (!$this->downloadService->isDownloadable($url)) {
             throw new DownloadException('The provided URL is not downloadable.');
         }
 
-        return $this->downloadFileFromUrl($url);
+        return $this->downloadService->downloadFileFromUrl($url);
     }
 
     public function supports(string $url): bool
