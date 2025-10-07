@@ -1,4 +1,4 @@
-.PHONY: test help
+.PHONY: test code-style fix-code-style help
 .DEFAULT_GOAL := test
 
 PHPUNIT = ./vendor/bin/phpunit -c ./phpunit.xml
@@ -14,3 +14,12 @@ code-style:
 
 fix-code-style:
 	${PHPCSFIXER_FIX}
+
+help:
+	# Usage:
+	#   make <target> [OPTION=value]
+	#
+	# Targets:
+	#   code-style     Check codestyle using phpcs
+	#   fix-code-style Check codestyle using phpcs
+	#   test (default) Run all the tests with phpunit
