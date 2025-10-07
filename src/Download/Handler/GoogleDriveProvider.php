@@ -19,9 +19,7 @@ final class GoogleDriveProvider implements HandlerInterface
     }
 
     /**
-     * @throws ServerExceptionInterface
-     * @throws RedirectionExceptionInterface
-     * @throws ClientExceptionInterface
+     * @throws ClientExceptionInterface|UnsupportedUrlException|RedirectionExceptionInterface|ServerExceptionInterface
      */
     public function download(string $url): FileResponseDto
     {
@@ -36,14 +34,19 @@ final class GoogleDriveProvider implements HandlerInterface
 
     private function normalize(string $url): string
     {
-        // /file/d/{id}/view
-        if (preg_match('#/file/d/([^/]+)/#', $url, $m)) {
-            return 'https://drive.google.com/uc?export=download&id='.$m[1];
+        $baseUrl = 'https://drive.google.com';
+
+        if (preg_match('#/(file|document|spreadsheets|presentation)/d/([^/]+)/#', $url, $m)) {
+            return match ($m[1]) {
+                'file' => $baseUrl . '/uc?export=download&id=' . $m[2],
+                'document' => $baseUrl . '/document/d/' . $m[2] . '/export?format=pdf',
+                'spreadsheets' => $baseUrl . '/spreadsheets/d/' . $m[2] . '/export?format=xlsx',
+                'presentation' => $baseUrl . '/presentation/d/' . $m[2] . '/export?format=pptx',
+            };
         }
 
-        // open?id={id}
         if (preg_match('#[?&]id=([A-Za-z0-9_-]+)#', $url, $m)) {
-            return 'https://drive.google.com/uc?export=download&id='.$m[1];
+            return $baseUrl . '/uc?export=download&id=' . $m[1];
         }
 
         return $url;

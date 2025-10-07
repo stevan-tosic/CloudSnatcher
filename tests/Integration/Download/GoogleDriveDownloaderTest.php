@@ -7,6 +7,7 @@ namespace CodingTask\Tests\Integration\Download;
 use CodingTask\Download\Downloader;
 use CodingTask\Exception\DownloadException;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
 
 class GoogleDriveDownloaderTest extends TestCase
 {
@@ -20,8 +21,6 @@ class GoogleDriveDownloaderTest extends TestCase
         $this->downloader = $container->get(Downloader::class);
     }
 
-    //https://www.docdroid.net/file/download/i0xz3I7/fake-cv-pdf.pdf?e=1759841195&s=a00bf83297d35a06a96425a9f7fdb2f5
-
     public function testDownloadGoogleDrivePublicFileSuccessfully(): void
     {
         $result = $this->downloader->downloadFromUrl(
@@ -29,6 +28,9 @@ class GoogleDriveDownloaderTest extends TestCase
         );
 
         $this->assertNotEmpty($result);
+        $this->assertInstanceOf(UploadedFile::class, $result);
+        $this->assertSame('fake CV.pdf', $result->getClientOriginalName());
+        $this->assertSame('application/pdf', $result->getMimeType());
     }
 
     public function testDownloadGoogleDrivePublicFileIsNotDownloadable(): void

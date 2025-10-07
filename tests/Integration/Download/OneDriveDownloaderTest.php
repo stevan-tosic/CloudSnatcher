@@ -20,6 +20,16 @@ class OneDriveDownloaderTest extends TestCase
         $this->downloader = $container->get(Downloader::class);
     }
 
+    public function testDownloadOneDrivePublicFileSuccessfully(): void
+    {
+        $result = $this->downloader->downloadFromUrl(
+            'https://1drv.ms/w/s!AgvQ6fRQZp3YhZVbRkMz1flgP9mL?e=ZfA9jN',
+        );
+
+        // not implemented
+        $this->assertNotEmpty($result);
+    }
+
     public function testDownloadOneDrivePublicFileIsNotDownloadable(): void
     {
         $this->expectException(DownloadException::class);
