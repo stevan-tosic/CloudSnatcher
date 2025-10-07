@@ -1,16 +1,16 @@
 <?php
 
+use CodingTask\Download\Downloader;
+use CodingTask\Download\Handler\GoogleDriveProvider;
+use CodingTask\Download\Handler\HttpUrlProvider;
 use CodingTask\Download\Handler\OneDriveProvider;
+use CodingTask\Download\Service\DownloadService;
 use CodingTask\Download\Service\DownloadServiceInterface;
+use CodingTask\Download\Transformer\FileToUploadedFileTransformer;
 use CodingTask\Download\Transformer\FileTransformerInterface;
 use Symfony\Component\DependencyInjection\Argument\TaggedIteratorArgument;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Reference;
-use CodingTask\Download\Downloader;
-use CodingTask\Download\Transformer\FileToUploadedFileTransformer;
-use CodingTask\Download\Handler\HttpUrlProvider;
-use CodingTask\Download\Handler\GoogleDriveProvider;
-use CodingTask\Download\Service\DownloadService;
 
 function build_container(): ContainerBuilder
 {
@@ -27,13 +27,13 @@ function build_container(): ContainerBuilder
         ->setAutoconfigured(true);
 
     $c->setAlias(
-       FileTransformerInterface::class,
-       FileToUploadedFileTransformer::class
+        FileTransformerInterface::class,
+        FileToUploadedFileTransformer::class,
     );
 
     $c->setAlias(
         DownloadServiceInterface::class,
-        DownloadService::class
+        DownloadService::class,
     );
 
     $c->register(FileToUploadedFileTransformer::class)

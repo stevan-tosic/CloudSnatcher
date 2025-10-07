@@ -6,7 +6,7 @@ namespace CodingTask\Download\Handler;
 
 use CodingTask\Download\Handler\Dto\FileResponseDto;
 use CodingTask\Download\Service\DownloadServiceInterface;
-use CodingTask\Exception\DownloadException;
+use CodingTask\Exception\UnsupportedUrlException;
 use Symfony\Contracts\HttpClient\Exception\ClientExceptionInterface;
 use Symfony\Contracts\HttpClient\Exception\RedirectionExceptionInterface;
 use Symfony\Contracts\HttpClient\Exception\ServerExceptionInterface;
@@ -28,7 +28,7 @@ final class GoogleDriveProvider implements HandlerInterface
         $exportUrl = $this->normalize($url);
 
         if (!$this->downloadService->isDownloadable($exportUrl)) {
-            throw new DownloadException('The provided URL is not downloadable.');
+            throw new UnsupportedUrlException('The provided URL is not downloadable.');
         }
 
         return $this->downloadService->downloadFileFromUrl($exportUrl);

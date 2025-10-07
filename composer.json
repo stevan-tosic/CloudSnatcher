@@ -36,8 +36,5 @@
     "psr-4": {
       "CodingTask\\Tests\\": "tests/"
     }
-  },
-  "scripts": {
-    "analyze": "phpmd src/ text phpmd.xml"
   }
 }

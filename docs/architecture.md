@@ -1,21 +1,21 @@
 ## Core Components:
 
-- Central DownloadManager that orchestrates the download process
-- Provider contract (interface) that all download handlers implement 
-- Concrete provider implementations for different services 
-- Domain-specific error handling
+- Central `Downloader` class orchestrates the download process
+- `HandlerInterface` contract that all provider handlers implement
+- Concrete provider implementations for different services, registered dynamically
+- Domain-specific error handling via custom exceptions
 
 ## Design Patterns:
 
-- Strategy Pattern: Different providers implement the same contract
-- Chain of Responsibility: Manager tries providers in sequence until finding one that supports the URL
+- Strategy Pattern: Providers implement the same `HandlerInterface` contract
+- Chain of Responsibility: `Downloader` iterates providers to find one supporting the URL
 - Interface-based Design: Common contract for all providers
-- Delegation: Manager delegates actual download work to appropriate provider
+- Delegation: `Downloader` delegates download and transformation to appropriate provider and transformer
 - Open/Closed Principle: System is open for extension (new providers) without modifying existing code
 
 ## Code Organization:
 
-- Clear separation of concerns between components
-- Modular approach with specialized providers
-- Well-defined extension points
+- Clear separation of concerns between downloader, providers, and transformer
+- Modular approach with specialized provider handlers
+- Well-defined extension points for adding new providers
 - Shared utilities as stateless helpers

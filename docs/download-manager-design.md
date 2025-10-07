@@ -1,70 +1,64 @@
 ## DownloadManager (main flow)
 
-1. Receive an input URL string.
-2. For each registered provider in order:  
-   2.1. Ask the provider if it supports the URL.  
-   2.2. If supported, delegate the download to that provider and stop iterating.
-3. If no provider supports the URL, raise an “unsupported URL” error.
-4. Return the downloaded file as an UploadedFile.
-5. Halt.
+1. Accept an input URL string.
+2. Iterate through each registered provider in sequence:  
+   2.1. Query the provider to determine if it supports the URL.  
+   2.2. If supported, delegate the download to that provider and exit the loop.
+3. If no provider supports the URL, throw an `UnsupportedUrlException`.
+4. On successful download, return the file as an `UploadedFile`.
+5. End process.
 
 ## Provider contract (what every provider does)
 
-1. ```supports```: inspect the URL and decide if this provider can handle it.
-2. ```download```:  
+1. `supports`: Examine the URL to determine if this provider can handle it.
+2. `download`:  
    2.1. Normalize the URL (clean up, extract IDs, resolve short links).  
-   2.2. Build or resolve a direct download endpoint.  
-   2.3. Perform an HTTP GET with streaming and follow redirects.  
-   2.4. Validate response status and content length.  
-   2.5. Stream bytes to a temporary file on disk.  
-   2.6. Derive filename (from Content-Disposition or URL path).  
-   2.7. Detect MIME type (header first, fallback heuristics).  
-   2.8. Wrap the temp file into an UploadedFile and return it.  
-   2.9. On failure, raise a domain download error.
+   2.2. Construct or resolve a direct download endpoint.  
+   2.3. Execute an HTTP GET request with streaming, following redirects as needed.  
+   2.4. Validate the response status and content length.  
+   2.5. Stream the file bytes to a temporary location on disk.  
+   2.6. Determine the filename (using Content-Disposition header or URL path).  
+   2.7. Detect the MIME type (prefer header, fallback to heuristics).  
+   2.8. Wrap the temporary file as an UploadedFile and return it.  
+   2.9. On any failure, throw a domain-specific download error.
 
 ### HTTP/HTTPS Provider (direct URLs)
 
-1. Check that the scheme is http or https.
-2. Follow redirects until final URL is reached.
-3. Validate status code and content headers.
-4. Stream to temp file and return as UploadedFile.
-5. On non-200 or I/O failure, raise a provider failure error.
+1. Ensure the URL scheme is either `http` or `https`.
+2. Automatically follow redirects until the final destination URL is reached.
+3. Confirm the response has a successful status code and valid content headers.
+4. Stream the file to a temporary location and wrap it as an `UploadedFile`.
+5. If the response is not successful or an I/O error occurs, throw a provider failure exception.
 
 ### Google Drive Provider
 
-1. Detect Drive host and known URL shapes.
-2. Extract the file ID from the URL.
-3. Resolve to a download/export endpoint using the file ID.
-4. Handle confirmation or consent steps if required for large files.
-5. Stream to temp file, infer filename and MIME, return UploadedFile.
-6. On missing ID, forbidden access, or invalid response, raise a provider failure error.
+1. Identify Google Drive host and recognize supported URL formats.
+2. Parse and validate the file ID from the provided URL.
+3. Construct the appropriate download or export endpoint using the file ID.
+4. Manage confirmation or consent flows for large or restricted files.
+5. Stream the file to a temporary location, determine filename and MIME type, and return as UploadedFile.
+6. If the file ID is missing, access is denied, or the response is invalid, throw a provider failure exception.
 
 ### OneDrive Provider
 
-1. Detect OneDrive/Share URL patterns.
-2. Resolve the share link to a direct download link.
-3. Validate response and stream to temp file.
-4. Infer filename and MIME, return UploadedFile.
-5. On resolution or HTTP failure, raise a provider failure error.
+1. Detect and parse OneDrive or Share URL patterns to identify supported links.
+2. Resolve the share link to obtain a direct download endpoint, handling any required API calls or redirects.
+3. Validate the HTTP response, ensuring a successful status and expected content headers, then stream the file to a temporary location.
+4. Extract the filename and MIME type from headers or URL, and wrap the file as an UploadedFile.
+5. If link resolution fails or an HTTP error occurs, throw a provider-specific failure exception with a clear message.
 
 ## Error handling (domain-level)
 
-1. For unsupported URLs, raise UnsupportedUrlException.
-2. For network, HTTP, or parsing failures, raise ProviderFailureException.
-3. For generic issues, raise DownloadException.
-4. Ensure all exceptions carry a clear, actionable message.
+1. If a URL is not supported, throw an `UnsupportedUrlException` with a message indicating the unsupported format.
+2. For network, HTTP, or parsing errors, throw a `ProviderFailureException` detailing the specific failure encountered.
+3. For any other unexpected issues, throw a `DownloadException` with a clear, actionable description.
+4. Ensure all exceptions include concise, user-friendly messages to aid troubleshooting.
 
 ## Extensibility (adding a new provider)
 
-1. Create a new provider class implementing the shared provider contract.
-2. Implement supports to recognize the provider’s URL patterns.
-3. Implement download to resolve and stream the file reliably.
-4. Register the provider with the DownloadManager (constructor or runtime add).
-5. Add contract tests for supports, success path, and failure cases.
-6. No changes to existing providers or manager are required.
-
-## Helpers (shared utilities)
-
-1. Put URL parsing and normalization in a small helper utility.
-2. Keep helpers stateless and covered by unit tests.
-3. Avoid global functions; keep everything namespaced and discoverable.
+1. Create a new provider class that implements the shared provider contract.
+2. Implement the `supports` method to accurately detect the provider’s URL patterns.
+3. Implement the `download` method to reliably resolve and stream files.
+4. Register the provider with the `DownloadManager` via constructor or at runtime.
+5. Add contract tests covering `supports`, successful downloads, and failure scenarios.
+6. No changes to existing providers or the manager are required.

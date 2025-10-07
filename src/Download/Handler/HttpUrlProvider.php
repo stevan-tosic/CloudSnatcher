@@ -6,7 +6,7 @@ namespace CodingTask\Download\Handler;
 
 use CodingTask\Download\Handler\Dto\FileResponseDto;
 use CodingTask\Download\Service\DownloadServiceInterface;
-use CodingTask\Exception\DownloadException;
+use CodingTask\Exception\UnsupportedUrlException;
 
 final class HttpUrlProvider implements HandlerInterface
 {
@@ -18,7 +18,7 @@ final class HttpUrlProvider implements HandlerInterface
     public function download(string $url): FileResponseDto
     {
         if (!$this->downloadService->isDownloadable($url)) {
-            throw new DownloadException('The provided URL is not downloadable.');
+            throw new UnsupportedUrlException('The provided URL is not downloadable.');
         }
 
         return $this->downloadService->downloadFileFromUrl($url);
@@ -46,7 +46,6 @@ final class HttpUrlProvider implements HandlerInterface
             return false;
         }
 
-        // Content-Type check (most reliable)
         if (isset($headers['Content-Type'])) {
             $type = is_array($headers['Content-Type']) ? $headers['Content-Type'][0] : $headers['Content-Type'];
 
