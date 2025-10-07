@@ -4,12 +4,10 @@ declare(strict_types=1);
 
 namespace CodingTask\Tests\Unit\Download;
 
-
 use CodingTask\Download\Downloader;
 use CodingTask\Download\Handler\Dto\FileResponseDto;
 use CodingTask\Download\Handler\HandlerInterface;
 use CodingTask\Download\Service\DownloadServiceInterface;
-use CodingTask\Download\Transformer\FileToUploadedFileTransformer;
 use CodingTask\Download\Transformer\FileTransformerInterface;
 use CodingTask\Exception\UnsupportedProviderException;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -24,6 +22,7 @@ class DownloaderTest extends TestCase
     private DownloadServiceInterface&MockObject $downloadServiceMock;
 
     private Downloader $downloader;
+
     protected function setUp(): void
     {
         $this->providerMock = $this->createMock(HandlerInterface::class);
@@ -33,7 +32,7 @@ class DownloaderTest extends TestCase
 
         $this->downloader = new Downloader(
             [],
-            $this->fileTransformerMock
+            $this->fileTransformerMock,
         );
     }
 
@@ -57,14 +56,15 @@ class DownloaderTest extends TestCase
             ->willReturn(new FileResponseDto(
                 '/path/to/file',
                 'file.txt',
-                'text/plain'
+                'text/plain',
             ));
 
         $this->downloader->registerProvider($this->providerMock);
 
         $this->assertSame(
             $this->uploaderMock,
-            $this->downloader->downloadFromUrl('https://example.com/file'));
+            $this->downloader->downloadFromUrl('https://example.com/file'),
+        );
     }
 
     public function testDownloadThrowsExceptionWhenNoProviderSupports(): void

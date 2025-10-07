@@ -31,23 +31,14 @@ class DownloadService implements DownloadServiceInterface
             }
 
             $headers = $response->getHeaders();
-            $contentType = $headers['content-type'][0] ?? '';
             $contentLength = (int)($headers['content-length'][0] ?? 0);
 
-            if (stripos($contentType, 'text/html') !== false) {
-                return false;
-            }
-
-            if ($contentLength <= 0) {
-                return false;
-            }
-
-            return true;
+            return $contentLength > 0;
         } catch (
-        TransportExceptionInterface |
-        ClientExceptionInterface |
-        RedirectionExceptionInterface |
-        ServerExceptionInterface $e
+            TransportExceptionInterface |
+            ClientExceptionInterface |
+            RedirectionExceptionInterface |
+            ServerExceptionInterface $e
         ) {
             return false;
         }
@@ -64,7 +55,7 @@ class DownloadService implements DownloadServiceInterface
         $client = HttpClient::create();
         $response = $client->request(Request::METHOD_GET, $url);
 
-        if ($response->getStatusCode() !== 200) {
+        if (200 !== $response->getStatusCode()) {
             throw new DownloadException("Failed to download file: HTTP " . $response->getStatusCode());
         }
 
@@ -72,10 +63,12 @@ class DownloadService implements DownloadServiceInterface
 
         $disposition = $headers['content-disposition'][0] ?? null;
         $filename = 'downloaded_' . uniqid('', true);
+
         if ($disposition && preg_match('/filename="?([^"]+)"?/i', $disposition, $matches)) {
             $filename = $matches[1];
         } else {
             $basename = basename(parse_url($url, PHP_URL_PATH));
+
             if ($basename) {
                 $filename = $basename;
             }

@@ -10,5 +10,6 @@ readonly class FileResponseDto
         public string $path,
         public string $name,
         public ?string $type = null,
-    ) {}
+    ) {
+    }
 }

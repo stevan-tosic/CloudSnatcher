@@ -10,7 +10,6 @@ use CodingTask\Exception\DownloadException;
 use Symfony\Contracts\HttpClient\Exception\ClientExceptionInterface;
 use Symfony\Contracts\HttpClient\Exception\RedirectionExceptionInterface;
 use Symfony\Contracts\HttpClient\Exception\ServerExceptionInterface;
-use Symfony\Contracts\HttpClient\Exception\TransportExceptionInterface;
 
 final class GoogleDriveProvider implements HandlerInterface
 {
@@ -20,28 +19,46 @@ final class GoogleDriveProvider implements HandlerInterface
     }
 
     /**
-     * @throws TransportExceptionInterface
      * @throws ServerExceptionInterface
      * @throws RedirectionExceptionInterface
      * @throws ClientExceptionInterface
      */
     public function download(string $url): FileResponseDto
     {
-        if (!$this->downloadService->isDownloadable($url)) {
+        $exportUrl = $this->normalize($url);
+
+        if (!$this->downloadService->isDownloadable($exportUrl)) {
             throw new DownloadException('The provided URL is not downloadable.');
         }
 
-        return $this->downloadService->downloadFileFromUrl($url);
+        return $this->downloadService->downloadFileFromUrl($exportUrl);
+    }
+
+    private function normalize(string $url): string
+    {
+        // /file/d/{id}/view
+        if (preg_match('#/file/d/([^/]+)/#', $url, $m)) {
+            return 'https://drive.google.com/uc?export=download&id='.$m[1];
+        }
+
+        // open?id={id}
+        if (preg_match('#[?&]id=([A-Za-z0-9_-]+)#', $url, $m)) {
+            return 'https://drive.google.com/uc?export=download&id='.$m[1];
+        }
+
+        return $url;
     }
 
     public function supports(string $url): bool
     {
         $parts = parse_url($url);
+
         if (empty($parts['host'])) {
             return false;
         }
 
         $host = strtolower($parts['host']);
-        return preg_match('/^(drive|docs)\.google\.com$/', $host) === 1;
+
+        return 1 === preg_match('/^(drive|docs)\.google\.com$/', $host);
     }
 }

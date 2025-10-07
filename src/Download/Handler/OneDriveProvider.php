@@ -35,13 +35,13 @@ final class OneDriveProvider implements HandlerInterface
     public function supports(string $url): bool
     {
         $parts = parse_url($url);
+
         if (!isset($parts['host'])) {
             return false;
         }
 
         $host = strtolower($parts['host']);
 
-        return preg_match('/(onedrive\.live\.com|1drv\.ms|sharepoint\.com)$/', $host) === 1;
+        return 1 === preg_match('/(onedrive\.live\.com|1drv\.ms|sharepoint\.com)$/', $host);
     }
-
 }
